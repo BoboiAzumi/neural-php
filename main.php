@@ -15,10 +15,10 @@ $x = [
 ];
 
 $y = [
-    [new Number(1.0)],
-    [new Number(0.0)],
     [new Number(0.0)],
     [new Number(1.0)],
+    [new Number(1.0)],
+    [new Number(0.0)],
 ];
 
 $epochs = 1000;
