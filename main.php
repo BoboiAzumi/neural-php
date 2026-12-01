@@ -2,9 +2,10 @@
 require_once "./network/layer.php";
 require_once "./network/binary_crossentropy.php";
 require_once "./network/relu.php";
+require_once "./network/sigmoid.php";
 
-$layer1 = new Layer(2, 16);
-$layer2 = new Layer(16, 1);
+$layer1 = new Layer(2, 8);
+$layer2 = new Layer(8, 1);
 
 $x = [
     [new Number(0.0), new Number(0.0)],
@@ -14,14 +15,14 @@ $x = [
 ];
 
 $y = [
-    [new Number(0.0)],
-    [new Number(1.0)],
     [new Number(1.0)],
     [new Number(0.0)],
+    [new Number(0.0)],
+    [new Number(1.0)],
 ];
 
 $epochs = 1000;
-$learning_rate = 0.01;
+$learning_rate = 0.1;
 
 echo "============ TRAINING ============\n";
 
@@ -31,9 +32,9 @@ for($epoch = 1; $epoch <= $epochs; $epoch++){
         $hidden_out = $layer1->forward($x[$step]);
         $hidden_out = relu($hidden_out);
         $z_out = $layer2->forward($hidden_out);
-        $predict = $z_out[0]->sigmoid();
+        $predict = sigmoid($z_out);
 
-        $loss_func = binary_crossentropy($y[$step][0], $predict);
+        $loss_func = binary_crossentropy($y[$step], $predict);
 
         $loss += $loss_func->value;
 
@@ -46,7 +47,7 @@ for($epoch = 1; $epoch <= $epochs; $epoch++){
 
     $loss = $loss / count($x);
 
-    if($epoch % 100 == 0 || $epoch == 1){
+    if($epoch % 200 == 0 || $epoch == 1){
         echo "[Epochs $epoch/$epochs] Loss: $loss\n";
     }
 }
@@ -56,12 +57,12 @@ for($step = 0; $step < count($x); $step++){
     $hidden_out = $layer1->forward($x[$step]);
     $hidden_out = relu($hidden_out);
     $z_out = $layer2->forward($hidden_out);
-    $predict = $z_out[0]->sigmoid();
+    $predict = sigmoid($z_out);
 
     echo "[". $x[$step][0]->value . ", ";
     echo $x[$step][1]->value . "] ";
     echo "Actual: " . $y[$step][0]->value . " | ";
-    echo "Predict: " . $predict->value . "\n";
+    echo "Predict: " . $predict[0]->value . "\n";
     
-    $predict->zero();
+    $predict[0]->zero();
 }

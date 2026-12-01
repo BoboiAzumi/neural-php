@@ -6,11 +6,13 @@ class Number{
     public Closure $__zero;
     public float $grad = 0.0;
     public float $value;
+    private float $__epsilon;
 
     public function __construct(float $value){
         $this->value = $value;
         $this->__backward = function(){};
         $this->__zero = function(){};
+        $this->__epsilon = 0.000000000001;
     }
 
     public function add(Number $rightNumber): Number{
@@ -71,7 +73,7 @@ class Number{
         $out->prev = [$this];
 
         $out->__backward = function() use ($out){
-            $this->grad += $out->grad * (1 / $this->value);
+            $this->grad += $out->grad * (1 / ($this->value + $this->__epsilon));
         };
 
         return $out;
@@ -80,7 +82,7 @@ class Number{
     public function sigmoid() {
         if($this->value >= 0){
             $value = 1 / (1 + exp(-$this->value));
-        }else{
+        } else {
             $exp = exp($this->value);
             $value = $exp / (1 + $exp);
         }
